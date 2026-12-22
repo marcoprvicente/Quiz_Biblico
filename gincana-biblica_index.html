@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gincana Bíblica — Roleta, Quiz, Caça-Palavras e Passa ou Repassa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=1" />
+</head>
+<body>
+<canvas id="confettiCanvas" class="hidden"></canvas>
+  <div id="toastBox" class="toast-msg hidden"></div>
+
+  <div class="app-wrapper">
+    <!-- Barra Superior -->
+    <div class="top-bar">
+      <div id="headerMiniLogo" class="logo-box logo-sm hidden" style="cursor:pointer" onclick="confirmBackToMenu()">
+        <div class="logo-title">GINCANA BÍBLICA</div>
+      </div>
+      <div class="utility-buttons">
+        <button id="btnSoundToggle" class="util-btn" onclick="toggleSound()">🔊 Som ligado</button>
+        <button class="util-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button>
+        <button id="btnExitToMenu" class="util-btn hidden" onclick="confirmBackToMenu()">🏠 Início</button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TELA 1: CONFIGURAÇÃO DA GINCANA BÍBLICA
+         ===================================================================== -->
+    <section id="screenSetup" class="setup-container">
+      <div class="logo-box logo-lg">
+        <div class="logo-rays">╲  │  ╱</div>
+        <div class="logo-title">GINCANA<br>BÍBLICA</div>
+        <div class="logo-book">📖</div>
+      </div>
+
+      <h2 class="section-divider-title">Monte suas equipes (até 4 equipes)</h2>
+
+      <div id="teamsSetupGrid" class="teams-grid"></div>
+
+      <!-- Escolha do Tipo de Jogo -->
+      <div class="game-modes-panel">
+        <div class="game-modes-title">🎮 Escolha a Modalidade da Gincana</div>
+        <div class="modes-grid" id="gameModesGrid">
+          <button type="button" class="mode-card-btn active" data-mode="roleta" onclick="setGameMode('roleta')">
+            <span class="mode-card-icon">🎡</span>
+            <span class="mode-card-name">Roleta das Letras</span>
+            <span class="mode-card-desc">Gire a roleta, descubra letras e complete o painel</span>
+          </button>
+          <button type="button" class="mode-card-btn" data-mode="quiz" onclick="setGameMode('quiz')">
+            <span class="mode-card-icon">⚡</span>
+            <span class="mode-card-name">Quiz Bíblico</span>
+            <span class="mode-card-desc">Perguntas rápidas de múltipla escolha por equipe</span>
+          </button>
+          <button type="button" class="mode-card-btn" data-mode="caca_palavras" onclick="setGameMode('caca_palavras')">
+            <span class="mode-card-icon">🔍</span>
+            <span class="mode-card-name">Caça-Palavras</span>
+            <span class="mode-card-desc">Encontre a palavra bíblica escondida no quadro</span>
+          </button>
+          <button type="button" class="mode-card-btn" data-mode="passa_repassa" onclick="setGameMode('passa_repassa')">
+            <span class="mode-card-icon">🔔</span>
+            <span class="mode-card-name">Passa ou Repassa</span>
+            <span class="mode-card-desc">Responda, passe ou repasse valendo o dobro!</span>
+          </button>
+          <button type="button" class="mode-card-btn" data-mode="misto" onclick="setGameMode('misto')">
+            <span class="mode-card-icon">🎲</span>
+            <span class="mode-card-name">Gincana Mista</span>
+            <span class="mode-card-desc">Alterna todos os jogos automaticamente por rodada</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="config-rows">
+        <div class="config-pill">
+          <span class="config-pill-label">Número de equipes</span>
+          <div class="segmented-group" id="teamCountGroup">
+            <button type="button" class="seg-btn active" onclick="setTeamCount(2)">2</button>
+            <button type="button" class="seg-btn" onclick="setTeamCount(3)">3</button>
+            <button type="button" class="seg-btn" onclick="setTeamCount(4)">4</button>
+          </div>
+        </div>
+
+        <div class="config-pill">
+          <span class="config-pill-label">Rodadas</span>
+          <div class="segmented-group" id="roundsGroup">
+            <button type="button" class="seg-btn active" onclick="setRoundsCount(3)">3</button>
+            <button type="button" class="seg-btn" onclick="setRoundsCount(5)">5</button>
+            <button type="button" class="seg-btn" onclick="setRoundsCount(7)">7</button>
+          </div>
+        </div>
+
+        <div class="config-pill">
+          <span class="config-pill-label">Dificuldade</span>
+          <div class="segmented-group" id="difficultyGroup">
+            <button type="button" class="seg-btn active" onclick="setDifficulty('Fácil')">Fácil</button>
+            <button type="button" class="seg-btn" onclick="setDifficulty('Intermediário')">Intermediário</button>
+            <button type="button" class="seg-btn" onclick="setDifficulty('Difícil')">Difícil</button>
+            <button type="button" class="seg-btn" onclick="setDifficulty('Mista')">Mista</button>
+          </div>
+        </div>
+
+        <div class="config-pill">
+          <span class="config-pill-label">Conteúdo</span>
+          <select id="themeSelect" class="theme-select">
+            <option value="Todos">Bíblia toda (geral)</option>
+            <option value="Personagens Bíblicos">Personagens Bíblicos</option>
+            <option value="Antigo Testamento">Antigo Testamento</option>
+            <option value="Novo Testamento e Jesus">Novo Testamento e Jesus</option>
+            <option value="Lugares, Objetos e Símbolos">Lugares, Objetos e Símbolos</option>
+            <option value="Milagres e Parábolas">Milagres e Parábolas de Jesus</option>
+            <option value="Mulheres da Bíblia">Mulheres da Bíblia</option>
+            <option value="Profetas e Reis">Profetas e Reis de Israel</option>
+            <option value="Livros, Versículos e Evangelho">Livros, Versículos e Evangelho</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold-main" onclick="startGame()">INICIAR GINCANA</button>
+      <p class="setup-footer-note">Até 4 equipes simultâneas • 5 modalidades interativas • Sem repetição de perguntas</p>
+    </section>
+
+    <!-- =====================================================================
+         TELA 2: PAINEL PRINCIPAL DA GINCANA
+         ===================================================================== -->
+    <section id="screenGame" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+      <div class="game-header">
+        <div class="round-info-stack">
+          <div class="round-pill" id="roundIndicator">RODADA 1 DE 3</div>
+          <div class="mode-badge-pill" id="activeModeBadge">🎡 Modalidade: Roleta das Letras</div>
+        </div>
+        <div class="scoreboard-strip" id="scoreboardStrip"></div>
+      </div>
+
+      <!-- Faixa da equipe da vez em grande destaque acima do tema -->
+      <div id="turnInstruction" class="turn-banner-highlight blue">
+        <div id="turnBannerTeam" class="turn-banner-team">🎯 VEZ DE JOGAR: EQUIPE AZUL</div>
+        <div id="turnBannerAction" class="turn-banner-action">Prepare-se para o desafio!</div>
+      </div>
+
+      <!-- ===================================================================
+           SUB-PAINEL A: ROLETA DAS LETRAS
+           =================================================================== -->
+      <div id="areaModeRoleta" class="game-board-grid">
+        <div class="wheel-column">
+          <div class="wheel-stage">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="360" height="360"></canvas>
+          </div>
+          <div id="wheelResultBanner" class="wheel-result-banner">Gire a roleta para começar o turno!</div>
+          <button type="button" id="btnSpinWheel" class="btn-gold-main" style="padding: 13px 34px; font-size: 1.05rem;" onclick="spinWheel()">
+            GIRAR ROLETA
+          </button>
+        </div>
+
+        <div class="puzzle-column">
+          <div class="puzzle-panel">
+            <div id="puzzleCategory" class="category-header">PERSONAGEM BÍBLICO</div>
+            <p id="puzzleRiddle" class="riddle-prompt">Carregando charada bíblica...</p>
+            <div id="extraHintBox" class="extra-hint-box hidden"></div>
+            <div id="tilesWrapper" class="tiles-wrapper"></div>
+          </div>
+
+          <div id="keyboardGrid" class="keyboard-grid"></div>
+
+          <div class="puzzle-actions">
+            <button type="button" id="btnShowHint" class="btn-action-gold" onclick="revealExtraHint()">
+              Mostrar pista (-100 pts)
+            </button>
+            <button type="button" id="btnGuessWord" class="btn-action-gold" onclick="openGuessWordModal()">
+              Adivinhar palavra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           SUB-PAINEL B: QUIZ BÍBLICO & PASSA OU REPASSA
+           =================================================================== -->
+      <div id="areaModeQuizPassa" class="stage-center-box hidden">
+        <div class="puzzle-panel">
+          <div id="qpCategory" class="category-header">QUIZ BÍBLICO</div>
+          <p id="qpQuestionText" class="riddle-prompt" style="font-size:1.12rem; font-weight:700; color:#ffffff; margin-top:6px;">
+            Pergunta bíblica...
+          </p>
+          <div id="qpPassaStatus" class="extra-hint-box hidden" style="font-size:0.92rem; color:#fef08a; border-color:#facc15;"></div>
+
+          <!-- Botões de decisão exclusivos do Passa ou Repassa antes de abrir alternativas -->
+          <div id="passaRepassaDecisionBox" class="pass-repass-controls hidden">
+            <button type="button" id="btnPrAnswer" class="btn-action-gold" onclick="revealPassaRepassaOptions()">
+              ✅ Responder Agora
+            </button>
+            <button type="button" id="btnPrPass" class="btn-pass-action" onclick="handlePassAction()">
+              ➡️ Passar para próxima equipe
+            </button>
+            <button type="button" id="btnPrRepass" class="btn-repass-action hidden" onclick="handleRepassAction()">
+              🔥 Repassar (Vale o Dobro!)
+            </button>
+          </div>
+
+          <!-- 4 Alternativas -->
+          <div id="qpOptionsGrid" class="quiz-stage-options"></div>
+
+          <!-- Feedback pós-resposta -->
+          <div id="qpFeedbackBox" class="hidden" style="margin-top:16px;">
+            <p id="qpFeedbackText" style="font-weight:800; font-size:1rem; margin-bottom:12px;"></p>
+            <button type="button" class="btn-action-gold" onclick="advanceAfterQuizOrPassa()">Próximo Desafio ➡️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           SUB-PAINEL C: CAÇA-PALAVRAS BÍBLICO
+           =================================================================== -->
+      <div id="areaModeWordSearch" class="stage-center-box hidden" style="max-width:980px;">
+        <div class="wordsearch-layout">
+          <div class="puzzle-panel">
+            <div id="wsCategory" class="category-header">CAÇA-PALAVRAS BÍBLICO</div>
+            <p id="wsRiddle" class="riddle-prompt">Leia a dica abaixo e encontre a palavra escondida no quadro ao lado!</p>
+            <div id="wsHintBox" class="extra-hint-box hidden"></div>
+            <div id="wsWordMask" class="tiles-wrapper" style="margin:12px 0;"></div>
+            <p style="font-size:0.82rem; color:#93c5fd; margin-top:6px;">
+              💡 Clique na <strong>primeira letra</strong> e depois na <strong>última letra</strong> da palavra (horizontal, vertical ou diagonal) ou selecione letra por letra!
+            </p>
+            <div class="puzzle-actions" style="margin-top:14px;">
+              <button type="button" id="btnWsHint" class="btn-action-gold" onclick="revealWsHint()">
+                Mostrar pista (-100 pts)
+              </button>
+              <button type="button" class="util-btn" onclick="clearWsSelection()">
+                Limpar seleção
+              </button>
+              <button type="button" class="util-btn" onclick="passWsTurn()">
+                Passar a vez ⏭️
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <div id="wsGridContainer" class="ws-grid-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 3: GRANDE DESAFIO FINAL
+         ===================================================================== -->
+    <section id="screenFinal" class="final-container hidden">
+      <div class="logo-box logo-sm">
+        <div class="logo-rays">╲  │  ╱</div>
+        <div class="logo-title">GINCANA BÍBLICA</div>
+      </div>
+
+      <div class="final-banner-title">GRANDE DESAFIO FINAL</div>
+
+      <div class="final-status-row">
+        <div id="finalTimerCircle" class="timer-circle">00:30</div>
+        <div id="finalistCard" class="finalist-card">
+          <div id="finalistName" style="font-weight:800; font-size:0.95rem;">EQUIPE AZUL</div>
+          <div id="finalistScore" style="font-weight:900; font-size:1.35rem; color:#fef08a;">1.200 PONTOS</div>
+        </div>
+      </div>
+
+      <div class="puzzle-panel">
+        <div id="finalCategory" class="category-header">PERSONAGEM BÍBLICO</div>
+        <p id="finalRiddle" class="riddle-prompt"></p>
+        <div id="finalTilesWrapper" class="tiles-wrapper"></div>
+      </div>
+
+      <div style="font-weight:800; font-size:1.05rem;">Descubram a palavra em 30 segundos!</div>
+      <div style="font-size:0.85rem; color:#fde047; font-weight:700; margin-top:-8px;">Valendo o dobro dos pontos da rodada (+1.000 pts)</div>
+
+      <form class="final-guess-form" onsubmit="event.preventDefault(); submitFinalChallenge();">
+        <input id="finalGuessInput" type="text" class="final-guess-input" placeholder="Digite a resposta" autocomplete="off" />
+        <button type="submit" class="btn-action-gold" style="padding:12px 24px;">Confirmar</button>
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         TELA 4: TELA DE VENCEDOR
+         ===================================================================== -->
+    <section id="screenWinner" class="winner-container hidden">
+      <div class="logo-box logo-sm">
+        <div class="logo-rays">╲  │  ╱</div>
+        <div class="logo-title">GINCANA BÍBLICA</div>
+      </div>
+
+      <h1 class="winner-headline">PARABÉNS, CAMPEÕES!</h1>
+
+      <div class="podium-row">
+        <div class="trophy-icon">🏆</div>
+        <div id="podiumCards" class="podium-cards"></div>
+      </div>
+
+      <div class="winner-actions">
+        <button type="button" class="btn-gold-main" onclick="playAgainSameTeams()">JOGAR NOVAMENTE</button>
+        <button type="button" class="btn-outline-blue" onclick="backToStartScreen()">VOLTAR AO INÍCIO</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: QUIZ RELÂMPAGO (CASA DA ROLETA)
+       ===================================================================== -->
+  <div id="quizModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-badge" id="quizModalBadge">⚡ DESAFIO BÍBLICO (+400 PTS)</div>
+      <h3 class="modal-title" id="quizModalQuestion">Pergunta</h3>
+      <div id="quizOptionsGrid" class="quiz-options-grid"></div>
+      <div id="quizFeedbackArea" class="hidden" style="margin-top:14px;">
+        <p id="quizFeedbackText" style="font-weight:800; margin-bottom:10px;"></p>
+        <button type="button" class="btn-action-gold" onclick="closeQuizModal()">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: ADIVINHAR PALAVRA COMPLETA
+       ===================================================================== -->
+  <div id="guessModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-badge">💡 PALPITE DIRETO (+500 PTS DE BÔNUS)</div>
+      <h3 class="modal-title">Qual é a resposta completa do painel?</h3>
+      <p style="font-size:0.84rem; color:#cbd5e1; margin-bottom:12px;">Se acertar, sua equipe vence a rodada imediatamente! Se errar, passa a vez.</p>
+      <form onsubmit="event.preventDefault(); submitWordGuess();" style="display:flex; flex-direction:column; gap:12px;">
+        <input id="wordGuessInput" type="text" class="final-guess-input" placeholder="Digite a palavra ou expressão..." autocomplete="off" />
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button type="button" class="util-btn" onclick="closeGuessModal()">Cancelar</button>
+          <button type="submit" class="btn-action-gold">Confirmar Palpite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Módulos da Gincana Bíblica -->
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/questions.js?v=1"></script>
+  <script src="js/wheel.js?v=1"></script>
+  <script src="js/modes.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+</body>
+</html>
