@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
-<canvas id="confettiCanvas" class="hidden"></canvas>
+  <canvas id="confettiCanvas" class="hidden"></canvas>
   <div id="toastBox" class="toast-msg hidden"></div>
 
   <div class="app-wrapper">
@@ -20,9 +20,10 @@
         <div class="logo-title">GINCANA BÍBLICA</div>
       </div>
       <div class="utility-buttons">
-        <button id="btnSoundToggle" class="util-btn" onclick="toggleSound()">🔊 Som ligado</button>
-        <button class="util-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button>
-        <button id="btnExitToMenu" class="util-btn hidden" onclick="confirmBackToMenu()">🏠 Início</button>
+        <button type="button" class="util-btn" onclick="openRankingModal()">🏆 Ranking Individual</button>
+        <button id="btnSoundToggle" type="button" class="util-btn" onclick="toggleSound()">🔊 Som ligado</button>
+        <button type="button" class="util-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button>
+        <button id="btnExitToMenu" type="button" class="util-btn hidden" onclick="confirmBackToMenu()">🏠 Início</button>
       </div>
     </div>
 
@@ -36,7 +37,7 @@
         <div class="logo-book">📖</div>
       </div>
 
-      <h2 class="section-divider-title">Monte suas equipes (até 4 equipes)</h2>
+      <h2 id="setupParticipantsHeading" class="section-divider-title">Monte suas equipes (ou jogue individual)</h2>
 
       <div id="teamsSetupGrid" class="teams-grid"></div>
 
@@ -52,7 +53,7 @@
           <button type="button" class="mode-card-btn" data-mode="quiz" onclick="setGameMode('quiz')">
             <span class="mode-card-icon">⚡</span>
             <span class="mode-card-name">Quiz Bíblico</span>
-            <span class="mode-card-desc">Perguntas rápidas de múltipla escolha por equipe</span>
+            <span class="mode-card-desc">Perguntas rápidas de múltipla escolha</span>
           </button>
           <button type="button" class="mode-card-btn" data-mode="caca_palavras" onclick="setGameMode('caca_palavras')">
             <span class="mode-card-icon">🔍</span>
@@ -74,11 +75,12 @@
 
       <div class="config-rows">
         <div class="config-pill">
-          <span class="config-pill-label">Número de equipes</span>
+          <span class="config-pill-label">Participantes</span>
           <div class="segmented-group" id="teamCountGroup">
-            <button type="button" class="seg-btn active" onclick="setTeamCount(2)">2</button>
-            <button type="button" class="seg-btn" onclick="setTeamCount(3)">3</button>
-            <button type="button" class="seg-btn" onclick="setTeamCount(4)">4</button>
+            <button type="button" class="seg-btn" data-val="1" onclick="setTeamCount(1)">👤 Individual</button>
+            <button type="button" class="seg-btn active" data-val="2" onclick="setTeamCount(2)">2</button>
+            <button type="button" class="seg-btn" data-val="3" onclick="setTeamCount(3)">3</button>
+            <button type="button" class="seg-btn" data-val="4" onclick="setTeamCount(4)">4</button>
           </div>
         </div>
 
@@ -94,10 +96,10 @@
         <div class="config-pill">
           <span class="config-pill-label">Dificuldade</span>
           <div class="segmented-group" id="difficultyGroup">
-            <button type="button" class="seg-btn active" onclick="setDifficulty('Fácil')">Fácil</button>
+            <button type="button" class="seg-btn active" onclick="setDifficulty('Progressiva')">Progressiva</button>
+            <button type="button" class="seg-btn" onclick="setDifficulty('Fácil')">Fácil</button>
             <button type="button" class="seg-btn" onclick="setDifficulty('Intermediário')">Intermediário</button>
             <button type="button" class="seg-btn" onclick="setDifficulty('Difícil')">Difícil</button>
-            <button type="button" class="seg-btn" onclick="setDifficulty('Mista')">Mista</button>
           </div>
         </div>
 
@@ -118,7 +120,7 @@
       </div>
 
       <button type="button" class="btn-gold-main" onclick="startGame()">INICIAR GINCANA</button>
-      <p class="setup-footer-note">Até 4 equipes simultâneas • 5 modalidades interativas • Sem repetição de perguntas</p>
+      <p class="setup-footer-note">Modo Individual com Ranking • Até 4 equipes • 192 desafios bíblicos com dificuldade progressiva</p>
     </section>
 
     <!-- =====================================================================
@@ -127,15 +129,21 @@
     <section id="screenGame" class="hidden" style="flex:1; display:flex; flex-direction:column;">
       <div class="game-header">
         <div class="round-info-stack">
-          <div class="round-pill" id="roundIndicator">RODADA 1 DE 3</div>
           <div class="mode-badge-pill" id="activeModeBadge">🎡 Modalidade: Roleta das Letras</div>
+          <div class="round-pills-row">
+            <div class="round-pill" id="roundIndicator">RODADA 1 DE 3</div>
+            <div class="difficulty-level-pill easy" id="roundDifficultyBadge">🟢 NÍVEL: FÁCIL</div>
+          </div>
         </div>
         <div class="scoreboard-strip" id="scoreboardStrip"></div>
       </div>
 
-      <!-- Faixa da equipe da vez em grande destaque acima do tema -->
+      <!-- Faixa do jogador / equipe da vez em destaque com cronômetro -->
       <div id="turnInstruction" class="turn-banner-highlight blue">
-        <div id="turnBannerTeam" class="turn-banner-team">🎯 VEZ DE JOGAR: EQUIPE AZUL</div>
+        <div class="turn-banner-top-row">
+          <div id="turnBannerTeam" class="turn-banner-team">🎯 VEZ DE JOGAR: EQUIPE AZUL</div>
+          <div id="turnTimerPill" class="turn-timer-pill hidden">⏱️ <span id="turnTimerValue">15</span>s</div>
+        </div>
         <div id="turnBannerAction" class="turn-banner-action">Prepare-se para o desafio!</div>
       </div>
 
@@ -186,7 +194,6 @@
           </p>
           <div id="qpPassaStatus" class="extra-hint-box hidden" style="font-size:0.92rem; color:#fef08a; border-color:#facc15;"></div>
 
-          <!-- Botões de decisão exclusivos do Passa ou Repassa antes de abrir alternativas -->
           <div id="passaRepassaDecisionBox" class="pass-repass-controls hidden">
             <button type="button" id="btnPrAnswer" class="btn-action-gold" onclick="revealPassaRepassaOptions()">
               ✅ Responder Agora
@@ -199,10 +206,8 @@
             </button>
           </div>
 
-          <!-- 4 Alternativas -->
           <div id="qpOptionsGrid" class="quiz-stage-options"></div>
 
-          <!-- Feedback pós-resposta -->
           <div id="qpFeedbackBox" class="hidden" style="margin-top:16px;">
             <p id="qpFeedbackText" style="font-weight:800; font-size:1rem; margin-bottom:12px;"></p>
             <button type="button" class="btn-action-gold" onclick="advanceAfterQuizOrPassa()">Próximo Desafio ➡️</button>
@@ -230,7 +235,7 @@
               <button type="button" class="util-btn" onclick="clearWsSelection()">
                 Limpar seleção
               </button>
-              <button type="button" class="util-btn" onclick="passWsTurn()">
+              <button type="button" id="btnWsPassTurn" class="util-btn" onclick="passWsTurn()">
                 Passar a vez ⏭️
               </button>
             </div>
@@ -244,7 +249,7 @@
     </section>
 
     <!-- =====================================================================
-         TELA 3: GRANDE DESAFIO FINAL
+         TELA 3: GRANDE DESAFIO FINAL (SUPORTA INDIVIDUAL, EMPATE E MORTE SÚBITA)
          ===================================================================== -->
     <section id="screenFinal" class="final-container hidden">
       <div class="logo-box logo-sm">
@@ -252,7 +257,8 @@
         <div class="logo-title">GINCANA BÍBLICA</div>
       </div>
 
-      <div class="final-banner-title">GRANDE DESAFIO FINAL</div>
+      <div id="finalMainBanner" class="final-banner-title">GRANDE DESAFIO FINAL</div>
+      <div id="finalTieBadge" class="final-tie-badge hidden"></div>
 
       <div class="final-status-row">
         <div id="finalTimerCircle" class="timer-circle">00:30</div>
@@ -262,23 +268,32 @@
         </div>
       </div>
 
-      <div class="puzzle-panel">
-        <div id="finalCategory" class="category-header">PERSONAGEM BÍBLICO</div>
-        <p id="finalRiddle" class="riddle-prompt"></p>
-        <div id="finalTilesWrapper" class="tiles-wrapper"></div>
+      <div id="finalWordChallengeArea" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div class="puzzle-panel">
+          <div id="finalCategory" class="category-header">PERSONAGEM BÍBLICO</div>
+          <p id="finalRiddle" class="riddle-prompt"></p>
+          <div id="finalTilesWrapper" class="tiles-wrapper"></div>
+        </div>
+
+        <div style="font-weight:800; font-size:1.05rem;">Descubra a palavra em 30 segundos!</div>
+        <div style="font-size:0.85rem; color:#fde047; font-weight:700; margin-top:-8px;">Valendo o dobro dos pontos da rodada (+1.000 pts)</div>
+
+        <form class="final-guess-form" onsubmit="event.preventDefault(); submitFinalChallenge();">
+          <input id="finalGuessInput" type="text" class="final-guess-input" placeholder="Digite a resposta" autocomplete="off" />
+          <button type="submit" class="btn-action-gold" style="padding:12px 24px;">Confirmar</button>
+        </form>
       </div>
 
-      <div style="font-weight:800; font-size:1.05rem;">Descubram a palavra em 30 segundos!</div>
-      <div style="font-size:0.85rem; color:#fde047; font-weight:700; margin-top:-8px;">Valendo o dobro dos pontos da rodada (+1.000 pts)</div>
-
-      <form class="final-guess-form" onsubmit="event.preventDefault(); submitFinalChallenge();">
-        <input id="finalGuessInput" type="text" class="final-guess-input" placeholder="Digite a resposta" autocomplete="off" />
-        <button type="submit" class="btn-action-gold" style="padding:12px 24px;">Confirmar</button>
-      </form>
+      <div id="finalSuddenDeathArea" class="puzzle-panel hidden" style="width:100%;">
+        <div id="sdCategory" class="category-header">⚡ MORTE SÚBITA • DESEMPATE FINAL</div>
+        <p id="sdQuestionText" class="riddle-prompt" style="font-size:1.1rem; font-weight:700; color:#ffffff; margin-top:6px;"></p>
+        <div id="sdOptionsGrid" class="quiz-stage-options"></div>
+        <p id="sdFeedbackText" class="hidden" style="font-weight:800; font-size:1rem; margin-top:14px;"></p>
+      </div>
     </section>
 
     <!-- =====================================================================
-         TELA 4: TELA DE VENCEDOR
+         TELA 4: TELA DE VENCEDOR / RESULTADO INDIVIDUAL
          ===================================================================== -->
     <section id="screenWinner" class="winner-container hidden">
       <div class="logo-box logo-sm">
@@ -286,18 +301,56 @@
         <div class="logo-title">GINCANA BÍBLICA</div>
       </div>
 
-      <h1 class="winner-headline">PARABÉNS, CAMPEÕES!</h1>
+      <h1 id="winnerHeadline" class="winner-headline">PARABÉNS, CAMPEÕES!</h1>
 
       <div class="podium-row">
         <div class="trophy-icon">🏆</div>
         <div id="podiumCards" class="podium-cards"></div>
       </div>
 
+      <!-- Destaque do Ranking Individual após partida solo -->
+      <div id="soloWinnerRankBox" class="solo-rank-summary-box hidden"></div>
+
       <div class="winner-actions">
         <button type="button" class="btn-gold-main" onclick="playAgainSameTeams()">JOGAR NOVAMENTE</button>
+        <button type="button" id="btnWinnerOpenRanking" class="btn-outline-blue hidden" onclick="openRankingModal()">🏆 VER RANKING</button>
         <button type="button" class="btn-outline-blue" onclick="backToStartScreen()">VOLTAR AO INÍCIO</button>
       </div>
     </section>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: RANKING INDIVIDUAL (RECORDES)
+       ===================================================================== -->
+  <div id="rankingModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-badge">🏆 HALL DA FAMA • MODO INDIVIDUAL</div>
+      <h3 class="modal-title">Ranking de Recordes Individuais</h3>
+      <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:12px;">
+        As melhores pontuações conquistadas nas partidas individuais ficam registradas aqui.
+      </p>
+
+      <div class="ranking-table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jogador</th>
+              <th>Modalidade</th>
+              <th>Rodadas / Nível</th>
+              <th>Pontuação</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-top:16px;">
+        <button type="button" class="util-btn" style="border-color:#fca5a5; color:#fecaca;" onclick="clearSoloRanking()">🗑️ Limpar Recordes</button>
+        <button type="button" class="btn-action-gold" onclick="closeRankingModal()">Fechar</button>
+      </div>
+    </div>
   </div>
 
   <!-- =====================================================================
@@ -306,6 +359,7 @@
   <div id="quizModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-badge" id="quizModalBadge">⚡ DESAFIO BÍBLICO (+400 PTS)</div>
+      <div id="modalQuizTimerPill" class="turn-timer-pill modal-timer hidden">⏱️ <span id="modalQuizTimerValue">15</span>s</div>
       <h3 class="modal-title" id="quizModalQuestion">Pergunta</h3>
       <div id="quizOptionsGrid" class="quiz-options-grid"></div>
       <div id="quizFeedbackArea" class="hidden" style="margin-top:14px;">
@@ -322,7 +376,7 @@
     <div class="modal-card">
       <div class="modal-badge">💡 PALPITE DIRETO (+500 PTS DE BÔNUS)</div>
       <h3 class="modal-title">Qual é a resposta completa do painel?</h3>
-      <p style="font-size:0.84rem; color:#cbd5e1; margin-bottom:12px;">Se acertar, sua equipe vence a rodada imediatamente! Se errar, passa a vez.</p>
+      <p style="font-size:0.84rem; color:#cbd5e1; margin-bottom:12px;">Se acertar, você vence a rodada imediatamente! Se errar, sofre penalidade.</p>
       <form onsubmit="event.preventDefault(); submitWordGuess();" style="display:flex; flex-direction:column; gap:12px;">
         <input id="wordGuessInput" type="text" class="final-guess-input" placeholder="Digite a palavra ou expressão..." autocomplete="off" />
         <div style="display:flex; gap:10px; justify-content:center;">
@@ -334,10 +388,10 @@
   </div>
 
   <!-- Módulos da Gincana Bíblica -->
-  <script src="js/audio.js?v=1"></script>
-  <script src="js/questions.js?v=1"></script>
-  <script src="js/wheel.js?v=1"></script>
-  <script src="js/modes.js?v=1"></script>
-  <script src="js/game.js?v=1"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/questions.js?v=4"></script>
+  <script src="js/wheel.js?v=4"></script>
+  <script src="js/modes.js?v=4"></script>
+  <script src="js/game.js?v=4"></script>
 </body>
 </html>
